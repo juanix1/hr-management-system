@@ -39,3 +39,8 @@ Non-HR staff see only their own employee record in the dashboard and can submit 
 ## Leave request safeguards
 
 Leave creation now rejects date ranges overlapping an existing pending or approved request for the same employee. The employee row is locked during the overlap check and insert to reduce concurrent duplicate requests. Leave entitlement/balance calculations, holiday calendars and manager-specific approval policy remain outstanding; deployment and browser testing are pending.
+
+
+## Leave approval conflict checks
+
+Leave approval now locks the request and employee records and refuses approval if it would overlap another already-approved leave period for that employee. This reduces conflicting approvals; leave entitlement calculations and automated balances are still outstanding.
