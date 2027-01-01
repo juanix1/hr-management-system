@@ -14,7 +14,7 @@ export default async function handler(req:any,res:any){
  try{
   const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select an organisation before recording attendance.":"Organisation membership required."});
-  const employee=await sql`SELECT id FROM public.employees WHERE organisation_id=${m[0].organisation_id} AND auth_user_id=${userId} AND status IN ('active','probation') LIMIT 2`;
+  const employee=await sql`SELECT id FROM public.employees WHERE organisation_id=${m[0].organisation_id} AND auth_user_id=${userId} AND employment_status IN ('active','probation') LIMIT 2`;
   if(employee.length!==1)return res.status(employee.length?409:403).json({error:employee.length?"More than one employee profile is linked to this account. Contact HR.":"No active employee profile is linked to your account."});
   const rows=action==="clock_in"
    ? await sql`INSERT INTO public.attendance_records(employee_id,work_date,clock_in,source) VALUES (${employee[0].id},CURRENT_DATE,now(),'self_service') ON CONFLICT(employee_id,work_date) DO UPDATE SET clock_in=CASE WHEN attendance_records.clock_in IS NULL THEN EXCLUDED.clock_in ELSE attendance_records.clock_in END WHERE attendance_records.clock_in IS NULL AND attendance_records.clock_out IS NULL RETURNING id,work_date,clock_in,clock_out`
