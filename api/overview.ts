@@ -26,16 +26,17 @@ export default async function handler(request: any, response: any) {
   }
   try {
     const sql = neon(databaseUrl);
-    const memberships = await sql`SELECT organisation_id AS scope_id FROM public.memberships WHERE auth_user_id = ${userId} ORDER BY id LIMIT 1`;
+    const memberships = await sql`SELECT organisation_id AS scope_id, role FROM public.memberships WHERE auth_user_id = ${userId} ORDER BY id LIMIT 1`;
     if (!memberships.length) return response.status(403).json({ error: "Workspace membership required." });
     const scopeId = memberships[0].scope_id;
+    const canViewAllEmployees = ["owner", "hr_admin"].includes(memberships[0].role);
     const [employees, leave, recent] = await Promise.all([
       sql`SELECT COUNT(*) FILTER (WHERE employment_status IN ('active','probation','on_leave'))::int AS current, COUNT(*)::int AS total FROM public.employees WHERE organisation_id = ${scopeId}`,
       sql`SELECT COUNT(*) FILTER (WHERE l.status = 'pending')::int AS pending FROM public.leave_requests l JOIN public.employees e ON e.id = l.employee_id WHERE e.organisation_id = ${scopeId}`,
-      sql`SELECT employee_number, first_name, last_name, employment_status, start_date FROM public.employees WHERE organisation_id = ${scopeId} ORDER BY created_at DESC LIMIT 6`
+      sql`SELECT employee_number, first_name, last_name, employment_status, start_date FROM public.employees WHERE organisation_id = ${scopeId} AND (${canViewAllEmployees} = true OR auth_user_id = ${userId}) ORDER BY created_at DESC LIMIT 6`
     ]);
         const options = await Promise.all([
-      sql`SELECT id, employee_number, first_name, last_name FROM public.employees WHERE organisation_id = ${scopeId} AND employment_status IN ('active','probation') ORDER BY first_name, last_name LIMIT 300`,
+      sql`SELECT id, employee_number, first_name, last_name FROM public.employees WHERE organisation_id = ${scopeId} AND employment_status IN ('active','probation') AND (${canViewAllEmployees} = true OR auth_user_id = ${userId}) ORDER BY first_name, last_name LIMIT 300`,
       sql`SELECT id, name FROM public.leave_types WHERE organisation_id = ${scopeId} ORDER BY name LIMIT 100`
     ]);
     return response.status(200).json({ metrics: [["Current employees", String(employees[0].current), employees[0].total+" employee records"], ["Leave requests", String(leave[0].pending), "Pending approval"], ["Employee records", String(employees[0].total), "Across all departments"]], records: recent.map((r:any)=>[r.employee_number, r.first_name+" "+r.last_name, new Date(r.start_date).toLocaleDateString("en-KE"), r.employment_status]) , employees: options[0], leaveTypes: options[1]});
