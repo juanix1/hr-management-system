@@ -30,3 +30,7 @@ The form and API are committed to the development branch. The current deployment
 ## Additional safeguards
 
 Non-HR staff see only their own employee record in the dashboard and can submit leave only for themselves. Owners and HR administrators can manage the wider employee list.
+
+## Leave review workflow
+
+`POST /api/review-leave-request` allows only owners and HR administrators to approve or reject a pending request belonging to their organisation. The pending request row is locked and reviewer identity/time are recorded. Leave balance deduction and overlap/entitlement policy checks are still outstanding; this endpoint does not yet calculate leave balances. Deployment and authenticated browser testing are pending. Multi-organisation accounts fail closed pending explicit organisation selection.
