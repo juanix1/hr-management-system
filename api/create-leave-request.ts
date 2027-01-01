@@ -20,7 +20,7 @@ export default async function handler(req:any,res:any){
   const scopeId=memberships[0].scope_id;
   
   const employeeId=clean(body.employee_id,36,36),leaveTypeId=clean(body.leave_type_id,36,36),start=clean(body.starts_on,10,10),end=clean(body.ends_on,10,10),reason=body.reason?clean(body.reason,1,500):null;
-  if(!employeeId||!leaveTypeId||!start||!end||!/^\\d{4}-\\d{2}-\\d{2}$/.test(start)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(end)||end<start)return res.status(400).json({error:"Choose an employee and leave type and enter a valid date range."});
+  if(!employeeId||!leaveTypeId||!start||!end||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||end<start)return res.status(400).json({error:"Choose an employee and leave type and enter a valid date range."});
   const refs=await sql`SELECT (SELECT COUNT(*) FROM public.employees WHERE id=${employeeId} AND organisation_id=${scopeId} AND employment_status IN ('active','probation')) AS employee_ok,(SELECT COUNT(*) FROM public.leave_types WHERE id=${leaveTypeId} AND organisation_id=${scopeId}) AS type_ok`;
   if(!Number(refs[0].employee_ok)||!Number(refs[0].type_ok))return res.status(400).json({error:"Choose an active employee and leave type in this workspace."});
   if(!["owner","hr_admin"].includes(memberships[0].role)){const self=await sql`SELECT id FROM public.employees WHERE id=${employeeId} AND auth_user_id=${userId} AND organisation_id=${scopeId}`;if(!self.length)return res.status(403).json({error:"Employees may only request leave for their own employee record."});}
