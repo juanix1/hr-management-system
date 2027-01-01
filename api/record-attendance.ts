@@ -12,7 +12,8 @@ export default async function handler(req:any,res:any){
  const action=req.body?.action;
  if(action!=="clock_in"&&action!=="clock_out")return res.status(400).json({error:"Choose clock in or clock out."});
  try{
-  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} LIMIT 2`;
+  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select an organisation before recording attendance.":"Organisation membership required."});
   const employee=await sql`SELECT id FROM public.employees WHERE organisation_id=${m[0].organisation_id} AND auth_user_id=${userId} AND employment_status IN ('active','probation') LIMIT 2`;
   if(employee.length!==1)return res.status(employee.length?409:403).json({error:employee.length?"More than one employee profile is linked to this account. Contact HR.":"No active employee profile is linked to your account."});
