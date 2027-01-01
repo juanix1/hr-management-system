@@ -12,7 +12,7 @@ export default async function handler(req:any,res:any){
  const id=typeof req.body?.leave_request_id==="string"?req.body.leave_request_id:"",decision=req.body?.decision;
  if(!/^[0-9a-f-]{36}$/i.test(id)||!["approved","rejected"].includes(decision))return res.status(400).json({error:"Choose a valid request and approve or reject it."});
  try{
-  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const selectedWorkspaceId=typeof req.headers["x-workspace-id"]==="string"?req.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
   const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select an organisation before reviewing leave.":"Organisation membership required."});
   if(!["owner","hr_admin"].includes(m[0].role))return res.status(403).json({error:"Only an owner or HR administrator can review leave requests."});
