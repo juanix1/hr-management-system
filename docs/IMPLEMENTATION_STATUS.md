@@ -73,3 +73,7 @@ Leave approval now locks the request and employee records and refuses approval i
 - Latest source is committed on `development`; Vercel preview deployment is blocked by the daily deployment quota, so this revision is not yet browser-verified.
 
 - Attendance work dates now use the `Africa/Nairobi` calendar date rather than relying on the database server's timezone, while preserving timestamptz clock-in/out values.
+
+
+## Latest development build verification (1 January 2027)
+- The Kenya-local attendance update passed `npm install --no-audit --no-fund` and `npm run build` in a Node 22 sandbox. This confirms frontend production bundling; authenticated attendance and shift-policy tests remain outstanding.
