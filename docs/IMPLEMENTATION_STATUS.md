@@ -44,3 +44,9 @@ Leave creation now rejects date ranges overlapping an existing pending or approv
 ## Leave approval conflict checks
 
 Leave approval now locks the request and employee records and refuses approval if it would overlap another already-approved leave period for that employee. This reduces conflicting approvals; leave entitlement calculations and automated balances are still outstanding.
+
+
+## Leave approval interface
+- The HR overview now returns tenant-scoped pending leave requests for owners and HR administrators.
+- The workspace includes approve/reject controls wired to the protected review endpoint; after a decision, the queue refreshes from the database.
+- Approval conflicts with already-approved overlapping leave are rejected by the API. Multi-organisation overview access fails closed until an explicit organisation selector is implemented.
