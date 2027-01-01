@@ -71,7 +71,7 @@ export default function App(){
    setCreateMessage("Saved successfully.");
    try{
     const freshToken=await authClient.token();
-    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId?.token}});
+    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+fresh.data?.token,"x-workspace-id":selectedWorkspaceId}});
     if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],employees:Array.isArray(data.employees)?data.employees:[],leaveTypes:Array.isArray(data.leaveTypes)?data.leaveTypes:[],pendingLeaveRequests:Array.isArray(data.pendingLeaveRequests)?data.pendingLeaveRequests:[]});setOverviewStatus("ready");}
    }catch{}
   }catch(error){setCreateMessage(error instanceof Error?error.message:"The record could not be saved.");}
@@ -84,13 +84,13 @@ export default function App(){
    if(!token)throw new Error("Your secure session has expired. Sign in again.");
    const result=await fetch("/api/review-leave-request",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify({leave_request_id:id,decision})});
    const body=await result.json();if(!result.ok)throw new Error(body.error||"The leave request could not be reviewed.");
-   const fresh=await authClient.token();const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId?.token}});
+   const fresh=await authClient.token();const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+fresh.data?.token,"x-workspace-id":selectedWorkspaceId}});
    if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],employees:Array.isArray(data.employees)?data.employees:[],leaveTypes:Array.isArray(data.leaveTypes)?data.leaveTypes:[],pendingLeaveRequests:Array.isArray(data.pendingLeaveRequests)?data.pendingLeaveRequests:[]});}
    setCreateMessage("Leave request "+decision+".");
   }catch(error){setCreateMessage(error instanceof Error?error.message:"The leave request could not be reviewed.");}
   finally{setCreateBusy(false);}
  }
- async function recordAttendance(action:"clock_in"|"clock_out"){setCreateBusy(true);setCreateMessage("");try{const t=await authClient.token();if(!t.data?.token)throw new Error("Your secure session has expired.");const r=await fetch("/api/record-attendance",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify({action})});const b=await r.json();if(!r.ok)throw new Error(b.error||"Attendance could not be recorded.");setCreateMessage(action==="clock_in"?"Clock-in recorded.":"Clock-out recorded.");}catch(e){setCreateMessage(e instanceof Error?e.message:"Attendance could not be recorded.");}finally{setCreateBusy(false);}}
+ async function recordAttendance(action:"clock_in"|"clock_out"){setCreateBusy(true);setCreateMessage("");try{const t=await authClient.token();if(!t.data?.token)throw new Error("Your secure session has expired.");const r=await fetch("/api/record-attendance",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t.data.token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify({action})});const b=await r.json();if(!r.ok)throw new Error(b.error||"Attendance could not be recorded.");setCreateMessage(action==="clock_in"?"Clock-in recorded.":"Clock-out recorded.");}catch(e){setCreateMessage(e instanceof Error?e.message:"Attendance could not be recorded.");}finally{setCreateBusy(false);}}
  async function createWorkspace(e:FormEvent){
   e.preventDefault();setWorkspaceBusy(true);setWorkspaceMessage("");
   try{
