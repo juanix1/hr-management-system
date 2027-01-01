@@ -34,7 +34,11 @@ export default async function handler(request: any, response: any) {
       sql`SELECT COUNT(*) FILTER (WHERE l.status = 'pending')::int AS pending FROM public.leave_requests l JOIN public.employees e ON e.id = l.employee_id WHERE e.organisation_id = ${scopeId}`,
       sql`SELECT employee_number, first_name, last_name, employment_status, start_date FROM public.employees WHERE organisation_id = ${scopeId} ORDER BY created_at DESC LIMIT 6`
     ]);
-    return response.status(200).json({ metrics: [["Current employees", String(employees[0].current), employees[0].total+" employee records"], ["Leave requests", String(leave[0].pending), "Pending approval"], ["Employee records", String(employees[0].total), "Across all departments"]], records: recent.map((r:any)=>[r.employee_number, r.first_name+" "+r.last_name, new Date(r.start_date).toLocaleDateString("en-KE"), r.employment_status]) });
+        const options = await Promise.all([
+      sql`SELECT id, employee_number, first_name, last_name FROM public.employees WHERE organisation_id = ${scopeId} AND employment_status IN ('active','probation') ORDER BY first_name, last_name LIMIT 300`,
+      sql`SELECT id, name FROM public.leave_types WHERE organisation_id = ${scopeId} ORDER BY name LIMIT 100`
+    ]);
+    return response.status(200).json({ metrics: [["Current employees", String(employees[0].current), employees[0].total+" employee records"], ["Leave requests", String(leave[0].pending), "Pending approval"], ["Employee records", String(employees[0].total), "Across all departments"]], records: recent.map((r:any)=>[r.employee_number, r.first_name+" "+r.last_name, new Date(r.start_date).toLocaleDateString("en-KE"), r.employment_status]) , employees: options[0], leaveTypes: options[1]});
   } catch {
     return response.status(503).json({ error: "Workspace overview could not be loaded." });
   }
