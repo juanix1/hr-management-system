@@ -50,3 +50,9 @@ Leave approval now locks the request and employee records and refuses approval i
 - The HR overview now returns tenant-scoped pending leave requests for owners and HR administrators.
 - The workspace includes approve/reject controls wired to the protected review endpoint; after a decision, the queue refreshes from the database.
 - Approval conflicts with already-approved overlapping leave are rejected by the API. Multi-organisation overview access fails closed until an explicit organisation selector is implemented.
+
+
+## Validation and deployment note (1 Jan 2027)
+- `npm install --no-audit --no-fund` followed by `npm run build` completed successfully in an isolated Node 22 build sandbox for the current development branch.
+- `npm ci` is not available until a package lockfile is committed; Vercel will need to use its detected install command or the project should add a lockfile in a later maintenance pass.
+- A new preview deployment was blocked by the Vercel team quota (`api-deployments-free-per-day`, HTTP 402). The CLI is present in the build sandbox but is logged out, so no CLI deployment fallback was possible. Source remains committed on `development`; no claim is made that this latest revision is deployed.
