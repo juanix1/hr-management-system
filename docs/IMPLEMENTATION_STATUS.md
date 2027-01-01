@@ -34,3 +34,8 @@ Non-HR staff see only their own employee record in the dashboard and can submit 
 ## Leave review workflow
 
 `POST /api/review-leave-request` allows only owners and HR administrators to approve or reject a pending request belonging to their organisation. The pending request row is locked and reviewer identity/time are recorded. Leave balance deduction and overlap/entitlement policy checks are still outstanding; this endpoint does not yet calculate leave balances. Deployment and authenticated browser testing are pending. Multi-organisation accounts fail closed pending explicit organisation selection.
+
+
+## Leave request safeguards
+
+Leave creation now rejects date ranges overlapping an existing pending or approved request for the same employee. The employee row is locked during the overlap check and insert to reduce concurrent duplicate requests. Leave entitlement/balance calculations, holiday calendars and manager-specific approval policy remain outstanding; deployment and browser testing are pending.
