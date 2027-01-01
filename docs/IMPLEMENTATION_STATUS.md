@@ -62,3 +62,12 @@ Leave approval now locks the request and employee records and refuses approval i
 - The current development-branch frontend completed its production build in an isolated Node 22 build sandbox.
 - This confirms frontend compilation and bundling only; authenticated browser workflows, API runtime behaviour and provider integrations still require separate verification.
 - The latest source is committed on `development`. A fresh Vercel preview deployment remains subject to the team's daily deployment quota; no new deployment is claimed here.
+
+
+## Employee self-service attendance
+- `POST /api/record-attendance` supports clock-in and clock-out for the signed-in employee's own active/probation employee profile.
+- Clock-in is limited to one open record per employee and work date; clock-out requires an existing same-day clock-in and can only happen once.
+- The API uses the existing unique employee/date constraint and records source as `self_service`. Employees must have an `auth_user_id` linked to their employee profile before self-service attendance is available.
+- The UI includes Clock in and Clock out controls.
+- Non-executing PostgreSQL EXPLAIN succeeded for the attendance upsert. This confirms SQL planning only, not a live attendance write or timezone policy. Shift schedules, late/early rules, corrections, manager review and attendance reports remain outstanding.
+- Latest source is committed on `development`; Vercel preview deployment is blocked by the daily deployment quota, so this revision is not yet browser-verified.
