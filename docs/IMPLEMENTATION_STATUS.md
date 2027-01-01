@@ -71,3 +71,5 @@ Leave approval now locks the request and employee records and refuses approval i
 - The UI includes Clock in and Clock out controls.
 - Non-executing PostgreSQL EXPLAIN succeeded for the attendance upsert. This confirms SQL planning only, not a live attendance write or timezone policy. Shift schedules, late/early rules, corrections, manager review and attendance reports remain outstanding.
 - Latest source is committed on `development`; Vercel preview deployment is blocked by the daily deployment quota, so this revision is not yet browser-verified.
+
+- Attendance work dates now use the `Africa/Nairobi` calendar date rather than relying on the database server's timezone, while preserving timestamptz clock-in/out values.
