@@ -23,7 +23,7 @@ export default async function handler(req:any,res:any){
   if(!employeeId||!leaveTypeId||!start||!end||!/^\\d{4}-\\d{2}-\\d{2}$/.test(start)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(end)||end<start)return res.status(400).json({error:"Choose an employee and leave type and enter a valid date range."});
   const refs=await sql`SELECT (SELECT COUNT(*) FROM public.employees WHERE id=${employeeId} AND organisation_id=${scopeId} AND employment_status IN ('active','probation')) AS employee_ok,(SELECT COUNT(*) FROM public.leave_types WHERE id=${leaveTypeId} AND organisation_id=${scopeId}) AS type_ok`;
   if(!Number(refs[0].employee_ok)||!Number(refs[0].type_ok))return res.status(400).json({error:"Choose an active employee and leave type in this workspace."});
-  if(memberships[0].role==="employee"){const self=await sql`SELECT id FROM public.employees WHERE id=${employeeId} AND auth_user_id=${userId} AND organisation_id=${scopeId}`;if(!self.length)return res.status(403).json({error:"Employees may only request leave for their own employee record."});}
+  if(!["owner","hr_admin"].includes(memberships[0].role)){const self=await sql`SELECT id FROM public.employees WHERE id=${employeeId} AND auth_user_id=${userId} AND organisation_id=${scopeId}`;if(!self.length)return res.status(403).json({error:"Employees may only request leave for their own employee record."});}
   const rows=await sql`INSERT INTO public.leave_requests(employee_id,leave_type_id,starts_on,ends_on,reason,status) VALUES(${employeeId},${leaveTypeId},${start},${end},${reason},'pending') RETURNING id,starts_on,ends_on,status`;
   return res.status(201).json({leaveRequest:rows[0]});
  }catch(error){
