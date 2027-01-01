@@ -12,7 +12,8 @@ export default async function handler(req:any,res:any){
  const id=typeof req.body?.leave_request_id==="string"?req.body.leave_request_id:"",decision=req.body?.decision;
  if(!/^[0-9a-f-]{36}$/i.test(id)||!["approved","rejected"].includes(decision))return res.status(400).json({error:"Choose a valid request and approve or reject it."});
  try{
-  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} LIMIT 2`;
+  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select an organisation before reviewing leave.":"Organisation membership required."});
   if(!["owner","hr_admin"].includes(m[0].role))return res.status(403).json({error:"Only an owner or HR administrator can review leave requests."});
   const rows=await sql`WITH target AS (SELECT lr.id,lr.employee_id,lr.starts_on,lr.ends_on FROM public.leave_requests lr JOIN public.employees e ON e.id=lr.employee_id WHERE lr.id=${id} AND e.organisation_id=${m[0].organisation_id} AND lr.status='pending' FOR UPDATE OF lr,e), changed AS (UPDATE public.leave_requests lr SET status=${decision},reviewed_by=${userId},reviewed_at=now() FROM target t WHERE lr.id=t.id AND (${decision}='rejected' OR NOT EXISTS(SELECT 1 FROM public.leave_requests other WHERE other.employee_id=t.employee_id AND other.id<>t.id AND other.status='approved' AND other.starts_on<=t.ends_on AND other.ends_on>=t.starts_on)) RETURNING lr.id,lr.starts_on,lr.ends_on,lr.status,lr.reviewed_at) SELECT * FROM changed`;
