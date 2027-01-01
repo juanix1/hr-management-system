@@ -14,3 +14,9 @@ Peoplewell — live dashboard reads employee and pending leave counts; authorize
 ## Verification status
 
 SQL query shapes and insert column sets were checked against the existing development-branch PostgreSQL schemas with non-executing EXPLAIN statements. The newest frontend and API changes still require a successful Vercel preview build and authenticated browser testing before they can be called deployed or end-to-end verified.
+
+## Next-stage operational endpoint
+
+`POST /api/create-leave-request` creates a pending leave request and limits employee-role users to their own employee record. Leave balances, approval/rejection and attendance workflows remain to be added.
+
+The new endpoint is committed on the development branch. It has not yet been deployed or browser-tested; the current verification is limited to schema inspection and non-executing SQL planning checks.
