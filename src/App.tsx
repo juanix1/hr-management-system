@@ -8,7 +8,7 @@ export default function App(){
  const [workspaceMessage,setWorkspaceMessage]=useState("Checking your workspace access…");
  const [workspaceName,setWorkspaceName]=useState("");
  const [workspaceBusy,setWorkspaceBusy]=useState(false);
- const [overview,setOverview]=useState<{metrics:string[][];records:string[][]}|null>(null);
+ const [overview,setOverview]=useState<{metrics:string[][];records:string[][];employees?:{id:string;employee_number:string;first_name:string;last_name:string}[];leaveTypes?:{id:string;name:string}[]}|null>(null);
  const [overviewStatus,setOverviewStatus]=useState<"loading"|"ready"|"error">("loading");
  const [createBusy,setCreateBusy]=useState(false);
  const [createMessage,setCreateMessage]=useState("");
@@ -44,7 +44,7 @@ export default function App(){
     const result=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token}});
     const body=await result.json();
     if(!result.ok)throw new Error(body.error||"Live workspace data is unavailable.");
-    if(!cancelled){setOverview({metrics:Array.isArray(body.metrics)?body.metrics:[],records:Array.isArray(body.records)?body.records:[]});setOverviewStatus("ready");}
+    if(!cancelled){setOverview({metrics:Array.isArray(body.metrics)?body.metrics:[],records:Array.isArray(body.records)?body.records:[],employees:Array.isArray(body.employees)?body.employees:[],leaveTypes:Array.isArray(body.leaveTypes)?body.leaveTypes:[]});setOverviewStatus("ready");}
    }catch{
     if(!cancelled){setOverview(null);setOverviewStatus("error");}
    }
@@ -69,7 +69,7 @@ export default function App(){
    try{
     const freshToken=await authClient.token();
     const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+freshToken.data?.token}});
-    if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[]});setOverviewStatus("ready");}
+    if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],employees:Array.isArray(data.employees)?data.employees:[],leaveTypes:Array.isArray(data.leaveTypes)?data.leaveTypes:[]});setOverviewStatus("ready");}
    }catch{}
   }catch(error){setCreateMessage(error instanceof Error?error.message:"The record could not be saved.");}
   finally{setCreateBusy(false);}
